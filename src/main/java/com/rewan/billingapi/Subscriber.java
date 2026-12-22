@@ -1,7 +1,7 @@
 package com.rewan.billingapi;
 
 public class Subscriber {
-    private Long id;
+    private Long id =0L;
     private String name;
     private String phoneNumber;
     private double balance;

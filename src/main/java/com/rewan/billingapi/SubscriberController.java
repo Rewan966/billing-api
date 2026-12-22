@@ -3,6 +3,7 @@ package com.rewan.billingapi;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
+import org.apache.catalina.startup.ClassLoaderFactory.Repository;
 import org.springframework.beans.factory.xml.ResourceEntityResolver;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,64 +17,51 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+
 @RestController 
 @RequestMapping("/Subscribers")
 public class SubscriberController {
 
-    private final List<Subscriber> subscribers = new ArrayList<>();
-    private final AtomicLong idCounter = new AtomicLong(3);
+    private final SubscriberService service;
 
-    SubscriberController(){
-        subscribers.add(new Subscriber((long) 12342 , "Rewan" , "07733102200", 12.3));
-        subscribers.add(new Subscriber(1L , "Ali" , "07501520109", 1));
+    SubscriberController(SubscriberService service){
+        this.service = service;
     }
     @GetMapping
     public List<Subscriber> getSubscribers(){
-        return subscribers;
+        return service.getAllSubscribers();
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Subscriber> getSubscriberById(@PathVariable long id){
-        return subscribers.stream().
-        filter(s -> s.getId() == id)
-        .findFirst()
-        .map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+        return service.getSubscriberById(id)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
         
     }
 
     @PostMapping 
     public ResponseEntity<Subscriber> createSubscribers(@RequestBody Subscriber newSubscriber){
-        newSubscriber.setId(idCounter.getAndIncrement());
-        subscribers.add(newSubscriber);
-        return ResponseEntity.status(HttpStatus.CREATED).body(newSubscriber);
+        Subscriber created = service.creatSubscriber(newSubscriber);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Subscriber> updateSubscriber(
         @RequestBody Subscriber updatedSubscriber ,
         @PathVariable Long id){
-        Optional<Subscriber> existingList = subscribers.stream()
-        .filter(s -> s.getId() == id).findFirst();
-
-        if (existingList.isEmpty() ) {
-            return ResponseEntity.notFound().build();
-        }
-        Subscriber existing = existingList.get();
-        existing.setName(updatedSubscriber.getName());
-        existing.setBalance(updatedSubscriber.getBalance());
-        existing.setPhoneNumber(updatedSubscriber.getPhoneNumber());
-        return ResponseEntity.ok(existing);
+        return service.updateSubscriber(id, updatedSubscriber)
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
 
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Subscriber> deleteSubscriber(
         @PathVariable long id){
-        boolean removed = subscribers.removeIf(s-> s.getId() == id);
-        if (!removed){
-            return ResponseEntity.notFound().build();
-        }else{
+        if(!service.deleteSubscriber(id)){
             return ResponseEntity.noContent().build();
         }
+        return ResponseEntity.notFound().build(); 
         }
 }
