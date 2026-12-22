@@ -11,8 +11,8 @@ public class SubscriberRepository {
     private final List<Subscriber> subscribers = new ArrayList<>();
     private final AtomicLong idCounter = new AtomicLong(3);
     public SubscriberRepository(){
-        subscribers.add(new Subscriber((long) 12342 , "Rewan" , "07733102200", 12.3));
-        subscribers.add(new Subscriber(1L , "Ali" , "07501520109", 1));
+        subscribers.add(new Subscriber( 1L, "Rewan" , "07733102200", 12.3));
+        subscribers.add(new Subscriber(2L , "Ali" , "07501520109", 1));
 
     }
 

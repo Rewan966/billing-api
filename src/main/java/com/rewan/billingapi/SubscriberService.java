@@ -1,10 +1,9 @@
 package com.rewan.billingapi;
 
-import org.springframework.stereotype.Service;
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
-import com.rewan.billingapi.Subscriber;
-import com.rewan.billingapi.SubscriberRepository;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SubscriberService {
@@ -33,7 +32,7 @@ public class SubscriberService {
             return Optional.empty();
         }
         Subscriber existing = existingOpt.get();
-        existing.setId(updatedSubscriber.getId());
+        existing.setBalance(updatedSubscriber.getBalance());
         existing.setName(updatedSubscriber.getName());
         existing.setPhoneNumber(updatedSubscriber.getPhoneNumber());
         return Optional.of(existing);
